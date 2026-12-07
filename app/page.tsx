@@ -3,19 +3,31 @@
 import { useState } from "react";
 import CompanyForm from "../components/CompanyForm";
 import CompanyList from "../components/CompanyList";
-import type { Company } from "../lib/types";
+import { useCompanies } from "../lib/useCompanies";
+import { STATUSES, type Status } from "../lib/types";
+
+type Filter = "すべて" | Status;
+const FILTERS: Filter[] = ["すべて", ...STATUSES];
 
 export default function Home() {
-  const [companies, setCompanies] = useState<Company[]>([]);
+  const { companies, addCompany, updateCompany, deleteCompany } =
+    useCompanies();
+  const [filter, setFilter] = useState<Filter>("すべて");
 
-  const handleAdd = (input: Omit<Company, "id">) => {
-    const newCompany: Company = { id: crypto.randomUUID(), ...input };
-    setCompanies((prev) => [newCompany, ...prev]);
-  };
+  const visibleCompanies =
+    filter === "すべて"
+      ? companies
+      : companies.filter((company) => company.status === filter);
 
-  const handleDelete = (id: string) => {
-    setCompanies((prev) => prev.filter((company) => company.id !== id));
-  };
+  const countOf = (f: Filter) =>
+    f === "すべて"
+      ? companies.length
+      : companies.filter((company) => company.status === f).length;
+
+  const emptyMessage =
+    companies.length === 0
+      ? "まだ企業が登録されていません。"
+      : "このステータスの企業はありません。";
 
   return (
     <main className="mx-auto max-w-2xl space-y-8 p-8">
@@ -23,12 +35,35 @@ export default function Home() {
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">企業を登録</h2>
-        <CompanyForm onAdd={handleAdd} />
+        <CompanyForm onAdd={addCompany} />
       </section>
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">登録済みの企業</h2>
-        <CompanyList companies={companies} onDelete={handleDelete} />
+
+        <div className="flex flex-wrap gap-2">
+          {FILTERS.map((f) => (
+            <button
+              key={f}
+              type="button"
+              onClick={() => setFilter(f)}
+              className={`rounded-full border px-3 py-1 text-sm ${
+                filter === f
+                  ? "border-blue-600 bg-blue-600 text-white"
+                  : "border-gray-300 hover:bg-gray-50"
+              }`}
+            >
+              {f}（{countOf(f)}）
+            </button>
+          ))}
+        </div>
+
+        <CompanyList
+          companies={visibleCompanies}
+          emptyMessage={emptyMessage}
+          onUpdate={updateCompany}
+          onDelete={deleteCompany}
+        />
       </section>
     </main>
   );
