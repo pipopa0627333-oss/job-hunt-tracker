@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { STATUSES, type Company, type Status } from "../lib/types";
+import {
+  STATUSES,
+  type Company,
+  type InterviewNote,
+  type Status,
+} from "../lib/types";
+import InterviewNotes from "./InterviewNotes";
 
 const STATUS_COLORS: Record<Status, string> = {
   応募前: "bg-gray-200 text-gray-800",
@@ -14,13 +20,24 @@ type Props = {
   company: Company;
   onUpdate: (company: Company) => void;
   onDelete: (id: string) => void;
+  onAddNote: (companyId: string, note: Omit<InterviewNote, "id">) => void;
+  onDeleteNote: (noteId: string) => void;
 };
 
-export default function CompanyItem({ company, onUpdate, onDelete }: Props) {
+export default function CompanyItem({
+  company,
+  onUpdate,
+  onDelete,
+  onAddNote,
+  onDeleteNote,
+}: Props) {
   const [isEditing, setIsEditing] = useState(false);
+  const [showNotes, setShowNotes] = useState(false);
   const [name, setName] = useState(company.name);
   const [appliedDate, setAppliedDate] = useState(company.appliedDate);
   const [status, setStatus] = useState<Status>(company.status);
+
+  const notes = company.notes ?? [];
 
   const handleStartEdit = () => {
     setName(company.name);
@@ -85,33 +102,50 @@ export default function CompanyItem({ company, onUpdate, onDelete }: Props) {
   }
 
   return (
-    <li className="flex items-center justify-between rounded-lg border border-gray-300 p-4">
-      <div>
-        <p className="font-bold">{company.name}</p>
-        <p className="text-sm text-gray-500">応募日：{company.appliedDate}</p>
+    <li className="space-y-3 rounded-lg border border-gray-300 p-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="font-bold">{company.name}</p>
+          <p className="text-sm text-gray-500">応募日：{company.appliedDate}</p>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <span
+            className={`rounded-full px-3 py-1 text-sm ${STATUS_COLORS[company.status]}`}
+          >
+            {company.status}
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowNotes((prev) => !prev)}
+            className="rounded border border-gray-300 px-3 py-1 text-sm hover:bg-gray-50"
+          >
+            面接メモ（{notes.length}）
+          </button>
+          <button
+            type="button"
+            onClick={handleStartEdit}
+            className="rounded border border-gray-300 px-3 py-1 text-sm hover:bg-gray-50"
+          >
+            編集
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(company.id)}
+            className="rounded border border-red-300 px-3 py-1 text-sm text-red-600 hover:bg-red-50"
+          >
+            削除
+          </button>
+        </div>
       </div>
 
-      <div className="flex items-center gap-3">
-        <span
-          className={`rounded-full px-3 py-1 text-sm ${STATUS_COLORS[company.status]}`}
-        >
-          {company.status}
-        </span>
-        <button
-          type="button"
-          onClick={handleStartEdit}
-          className="rounded border border-gray-300 px-3 py-1 text-sm hover:bg-gray-50"
-        >
-          編集
-        </button>
-        <button
-          type="button"
-          onClick={() => onDelete(company.id)}
-          className="rounded border border-red-300 px-3 py-1 text-sm text-red-600 hover:bg-red-50"
-        >
-          削除
-        </button>
-      </div>
+      {showNotes && (
+        <InterviewNotes
+          notes={notes}
+          onAdd={(note) => onAddNote(company.id, note)}
+          onDelete={onDeleteNote}
+        />
+      )}
     </li>
   );
 }

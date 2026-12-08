@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import type { Company } from "./types";
+import type { Company, InterviewNote } from "./types";
 
 const STORAGE_KEY = "job-hunt-tracker:companies";
 const CHANGE_EVENT = "companies-changed";
@@ -51,5 +51,34 @@ export function useCompanies() {
     write(companies.filter((c) => c.id !== id));
   };
 
-  return { companies, addCompany, updateCompany, deleteCompany };
+  const addNote = (companyId: string, note: Omit<InterviewNote, "id">) => {
+    write(
+      companies.map((c) =>
+        c.id === companyId
+          ? {
+              ...c,
+              notes: [{ id: crypto.randomUUID(), ...note }, ...(c.notes ?? [])],
+            }
+          : c
+      )
+    );
+  };
+
+  const deleteNote = (noteId: string) => {
+    write(
+      companies.map((c) => ({
+        ...c,
+        notes: (c.notes ?? []).filter((n) => n.id !== noteId),
+      }))
+    );
+  };
+
+  return {
+    companies,
+    addCompany,
+    updateCompany,
+    deleteCompany,
+    addNote,
+    deleteNote,
+  };
 }

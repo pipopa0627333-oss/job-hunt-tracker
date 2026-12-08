@@ -10,8 +10,14 @@ type Filter = "すべて" | Status;
 const FILTERS: Filter[] = ["すべて", ...STATUSES];
 
 export default function Home() {
-  const { companies, addCompany, updateCompany, deleteCompany } =
-    useCompanies();
+  const {
+    companies,
+    addCompany,
+    updateCompany,
+    deleteCompany,
+    addNote,
+    deleteNote,
+  } = useCompanies();
   const [filter, setFilter] = useState<Filter>("すべて");
 
   const visibleCompanies =
@@ -63,6 +69,8 @@ export default function Home() {
           emptyMessage={emptyMessage}
           onUpdate={updateCompany}
           onDelete={deleteCompany}
+          onAddNote={addNote}
+          onDeleteNote={deleteNote}
         />
       </section>
     </main>
