@@ -40,10 +40,24 @@
   - README は面接官が最初に見る、自己紹介を兼ねた入口
   - 「なぜそうしたか」を書くと、コードだけでは伝わらない考え方を示せる
 - 次にやること：Supabase（PostgreSQL）の導入
-## 2026-12-08（README・設計資料）
-- やったこと：README、設計資料（design.md）、技術選定の記録（decisions.md）を作成
-- 詰まったこと：imagesに画像を保存する
+
+## 2026-12-08（2）（DB導入）
+- やったこと：Supabase（PostgreSQL）を導入し、companies と interview_notes の2テーブルを作成。データの保存先を localStorage から DB に変更し、Vercel の公開版でも同じデータが見えるようにした
+- 詰まったこと：
+  - Vercel で環境変数を設定する場所が分からなかった
+    → 原因：アカウント全体の一覧画面を開いていた。プロジェクトの左メニューの「Environment Variables」が、追加する場所だった
+  - 環境変数の Key の欄に、キーの値（sb_publishable_...）を入れていた
+    → 原因：Key（名前）と Value（値）を取り違えていた。コードは Key の名前で値を探すため、名前が違うと読めない。Key と Value を分けて入れ直した
+  - スマホで http://localhost:3000 を開くと「サーバーに接続できなかった」と出た
+    → 原因：localhost は「いま操作している機械自身」を指す。スマホからはパソコンの開発サーバーが見えない。スマホでは Vercel の公開 URL を開くのが正しい
+  - Vercel に DB 版のコードがまだ公開されていなかった
+    → 原因：Vercel は GitHub に push されたコードだけを公開する。環境変数を先に設定してから push した
+  - 環境変数の追加画面で、NEXT_PUBLIC_ の変数に「Secret のままだと警告」と出た
+    → 原因：NEXT_PUBLIC_ はブラウザに送られる前提の名前。Supabase の URL と publishable key は公開前提の値なので、Config に切り替えた
 - 学んだこと：
-  - README は面接官が最初に見る、自己紹介を兼ねた入口
-  - 「なぜそうしたか」を書くと、コードだけでは伝わらない考え方を示せる
-- 次にやること：Supabase（PostgreSQL）の導入
+  - テーブル、主キー、外部キー、1対多の設計
+  - SQL の insert / update / delete / select と、ライブラリの操作の対応
+  - 環境変数は GitHub に載せず、Vercel にも別に設定する。NEXT_PUBLIC_ の変数はビルド時に組み込まれるので、追加した後は再デプロイが必要
+  - 画面の確認用（localhost）と、公開用（Vercel）は別物で、パソコンのデータとコードは push しないと公開されない
+  - ログインなしだと、全員が同じデータを触れる。RLS とログインで制限するのが次の課題
+- 次にやること：Supabase Auth によるログイン、ユーザーごとのデータ分離
