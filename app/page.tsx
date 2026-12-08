@@ -12,6 +12,8 @@ const FILTERS: Filter[] = ["すべて", ...STATUSES];
 export default function Home() {
   const {
     companies,
+    loading,
+    error,
     addCompany,
     updateCompany,
     deleteCompany,
@@ -39,6 +41,12 @@ export default function Home() {
     <main className="mx-auto max-w-2xl space-y-8 p-8">
       <h1 className="text-3xl font-bold">就活管理アプリ</h1>
 
+      {error && (
+        <p className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+          エラー：{error}
+        </p>
+      )}
+
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">企業を登録</h2>
         <CompanyForm onAdd={addCompany} />
@@ -64,14 +72,18 @@ export default function Home() {
           ))}
         </div>
 
-        <CompanyList
-          companies={visibleCompanies}
-          emptyMessage={emptyMessage}
-          onUpdate={updateCompany}
-          onDelete={deleteCompany}
-          onAddNote={addNote}
-          onDeleteNote={deleteNote}
-        />
+        {loading ? (
+          <p className="text-gray-500">読み込み中...</p>
+        ) : (
+          <CompanyList
+            companies={visibleCompanies}
+            emptyMessage={emptyMessage}
+            onUpdate={updateCompany}
+            onDelete={deleteCompany}
+            onAddNote={addNote}
+            onDeleteNote={deleteNote}
+          />
+        )}
       </section>
     </main>
   );
