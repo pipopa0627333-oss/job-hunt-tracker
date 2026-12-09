@@ -13,6 +13,7 @@
 | ステータス絞り込み | ステータス別に一覧を絞る | 完了 |
 | 面接メモ | 企業ごとに日付つきメモを複数登録 | 完了 |
 | DB 保存 | Supabase（PostgreSQL）に保存 | （完了したら更新） |
+| ログイン | ユーザーごとのデータ分離 | 完了 |
 
 ## 3. 画面構成
 
@@ -24,9 +25,14 @@
 
 ```mermaid
 erDiagram
+  users ||--o{ companies : owns
   companies ||--o{ interview_notes : has
+  users {
+    uuid id PK
+  }
   companies {
     uuid id PK
+    uuid user_id FK
     text name
     date applied_date
     text status
@@ -38,6 +44,7 @@ erDiagram
     text content
   }
 ```
+
 
 - `status` は「応募前 / 選考中 / 内定 / 不合格」のいずれか
 - 企業を削除したら、その企業の面接メモも一緒に削除する
@@ -55,5 +62,4 @@ lib/useCompanies.ts（データの読み書きをまとめた部品）
 
 ## 6. 今後の課題
 
-- ログイン機能とユーザーごとのデータ分離
 - テストの追加
